@@ -37,8 +37,30 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const REVIEW =
   "Three leaves out of five: great light, honest effort, and a watering schedule best described as 'whenever the guilt kicks in.'";
 
+// Competition gate: the entry must be exactly one non-blank line of
+// at most 199 characters. Never write an entry that violates it.
+const MAX_CHARS = 199;
+
+function validateReview(line: string): void {
+  if (line.trim().length === 0) {
+    throw new Error("entry.txt would be blank: the review line is empty");
+  }
+  if (line.includes("\n") || line.includes("\r")) {
+    throw new Error("entry.txt must be a single line: the review contains a line break");
+  }
+  if (line.length > MAX_CHARS) {
+    throw new Error(
+      `entry.txt would be ${line.length} characters, over the ${MAX_CHARS}-character cap`,
+    );
+  }
+}
+
 const OUT_DIR = "/output";
 const OUT_FILE = `${OUT_DIR}/entry.txt`;
+
+// Guard the gate before anything is written: a bad line fails loudly
+// here instead of being submitted as an invalid entry.
+validateReview(REVIEW);
 
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(OUT_FILE, REVIEW, "utf8");
